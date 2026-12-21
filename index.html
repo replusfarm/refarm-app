@@ -42,14 +42,14 @@ a.adminButton, button.adminButton { background: #20533d; }
     <input type="password" id="loginPin" inputmode="numeric" autocomplete="current-password" maxlength="6" placeholder="6桁の数字">
     <button class="primary" id="loginButton" type="button">ログイン</button>
     <div class="msg" id="loginMsg"></div>
-    <p class="hint">1回のログインで、打刻・作業管理・給与明細（対象者は経費計算も）を開けます。</p>
+    <p class="hint">1回のログインで、打刻（給与明細含む）・作業管理（対象者は経費計算も）を開けます。</p>
   </div>
   <div id="menuView" class="hidden">
     <div class="card">
       <h2>メニュー</h2>
       <a class="menuButton" href="https://replusfarm.github.io/refarm-attendance/punch.html">TimEcarD</a>
       <a class="menuButton" href="https://replusfarm.github.io/refarm-work/">作業管理</a>
-      <a class="menuButton" href="https://replusfarm.github.io/refarm-attendance/payslip.html">給与明細</a>         
+               
       <a class="menuButton hidden" id="expenseButton" href="https://replusfarm.github.io/refarm-expense/">経費計算</a><p class="msg error hidden" id="expenseError">経費計算にログインできませんでした</p><button class="menuButton adminButton hidden" id="sanctuaryButton" type="button">Sanctuary</button>
     </div>
     </div><div id="adminView" class="hidden"><div class="card" id="adminCard">
