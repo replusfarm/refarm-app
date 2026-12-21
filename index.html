@@ -124,25 +124,25 @@ async function doLogin() {
   var pin = $('loginPin').value.trim();
   if (pin.length !== 6 || isNaN(Number(pin))) { setMsg('PersonalIDは6桁の数字で入力してください。', true); return; }
   $('loginButton').disabled = true;
-  setMsg('ログイン中…');
+  setMsg('ログインしています…'); $('loginButton').textContent = 'ログインしています…';
   try {
-    var att = await postJson(ATTENDANCE_API, { action: 'login', name: name, personalId: pin });
+    var attPromise = postJson(ATTENDANCE_API, { action: 'login', name: name, personalId: pin }); var workPromise = postJson(WORK_API, { action: 'login', args: [name, pin] }); var expPromise = (EXPENSE_NAMES.indexOf(normalizeName(name)) !== -1) ? postJson(EXPENSE_API, { action: 'loginExpense', args: [name, pin] }) : Promise.resolve(null); workPromise.catch(function () {}); expPromise.catch(function () {}); var att = await attPromise;
     var attData = att.data || att;
     if (!att.success || !attData.token) { throw new Error(att.message || attData.message || '名前またはPersonalIDが違います。'); }
     sessionStorage.setItem('refarmToken', attData.token);
     sessionStorage.setItem('refarmEmployee', attData.name || name);
-    var work = await postJson(WORK_API, { action: 'login', args: [name, pin] });
+    var work = await workPromise;
     if (!work.success || !work.data || !work.data.token) { throw new Error(work.message || '作業管理へのログインに失敗しました。'); }
     var workToken = work.data.token;
     localStorage.setItem('workToken', workToken);
     localStorage.setItem('workLoginName', work.data.name || name);
-    var isAdmin = false;
-    var initial = await postJson(WORK_API, { action: 'getInitialData', args: [workToken] });
-    if (initial.success && initial.data && initial.data.me) { isAdmin = !!initial.data.me.isAdmin; }
+    var isAdmin = !!(work.data && work.data.isAdmin);
+    // 管理者判定は作業管理ログイン応答の isAdmin を使う（初期データ全件取得は不要）
+    
     var expenseOk = false; var expenseErrorMsg = '';
     if (EXPENSE_NAMES.indexOf(normalizeName(name)) !== -1) {
       try {
-        var exp = await postJson(EXPENSE_API, { action: 'loginExpense', args: [name, pin] });
+        var exp = await expPromise;
         if (exp.success && exp.data && exp.data.token) {
           localStorage.setItem('expenseToken', exp.data.token);
           localStorage.setItem('expenseLoginName', exp.data.name || name);
@@ -158,7 +158,7 @@ async function doLogin() {
   } catch (err) {
     setMsg((err && err.message) || String(err), true);
   } finally {
-    $('loginButton').disabled = false;
+    $('loginButton').disabled = false; $('loginButton').textContent = 'ログイン';
   }
 }
 function doLogout() {
