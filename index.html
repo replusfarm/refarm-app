@@ -50,9 +50,9 @@ a.adminButton, button.adminButton { background: #20533d; }
       <a class="menuButton" href="https://replusfarm.github.io/refarm-attendance/punch.html">TimEcarD</a>
       <a class="menuButton" href="https://replusfarm.github.io/refarm-work/">作業管理</a>
       <a class="menuButton" href="https://replusfarm.github.io/refarm-attendance/payslip.html">給与明細</a>         <button class="menuButton adminButton hidden" id="sanctuaryButton" type="button">Sanctuary</button>
-      <a class="menuButton hidden" id="expenseButton" href="https://replusfarm.github.io/refarm-expense/">経費計算</a>
+      <a class="menuButton hidden" id="expenseButton" href="https://replusfarm.github.io/refarm-expense/">経費計算</a><p class="msg error hidden" id="expenseError">経費計算にログインできませんでした</p>
     </div>
-    </section><section id="adminView" class="hidden"><div class="card" id="adminCard">
+    </div><div id="adminView" class="hidden"><div class="card" id="adminCard">
       <h2>Sanctuary</h2>
       <a class="menuButton adminButton" href="https://replusfarm.github.io/refarm-work/?view=work">作業の割り振り</a>
       <a class="menuButton adminButton" href="https://replusfarm.github.io/refarm-work/?view=cal-sow">播種予定の入力</a>
@@ -66,7 +66,7 @@ var ATTENDANCE_API = 'https://script.google.com/macros/s/AKfycbwTM24N8r9IoX3R680
 var WORK_API = 'https://script.google.com/macros/s/AKfycbwkYsUqtbYBFcgTzSEjp6ER7jxOf0QgocRzhfOvZcFbfSBIqS47wND6kmzBLRrxj3i6/exec';
 var EXPENSE_API = 'https://script.google.com/macros/s/AKfycby9u_GnQquzj77rHZgEB0yvR693oq8ket_M6tt1oHRqQhc-VhRTUClcPFJrSUXHXY5p/exec';
 var FALLBACK_NAMES = ['阿部辰也', '阿部彩未', '高橋大輔', '野口大介', '木村勇太', '岡田恵子', '木村由紀子', '三浦亜紀', '後藤和美'];
-var EXPENSE_NAMES = ['阿部辰也', '阿部彩未'];
+var EXPENSE_NAMES = ['阿部辰也', '阿部彩未']; function normalizeName(name) { return String(name || '').replace(/[\s　]+/g, ''); }
 function $(id) { return document.getElementById(id); }
 function setMsg(text, isError) {
   var el = $('loginMsg');
@@ -107,10 +107,10 @@ function showMenu(user) {
   $('menuView').classList.remove('hidden'); $('adminView').classList.add('hidden');
   $('headerUser').classList.remove('hidden');
   $('headerName').textContent = user.name;
-  if (EXPENSE_NAMES.indexOf(user.name) !== -1 && user.expense) {
-    $('expenseButton').classList.remove('hidden');
+  if (EXPENSE_NAMES.indexOf(normalizeName(user.name)) !== -1 && user.expense) {
+    $('expenseButton').classList.remove('hidden'); $('expenseError').classList.add('hidden');
   } else {
-    $('expenseButton').classList.add('hidden');
+    $('expenseButton').classList.add('hidden'); if (EXPENSE_NAMES.indexOf(normalizeName(user.name)) !== -1 && !user.expense) { $('expenseError').classList.remove('hidden'); } else { $('expenseError').classList.add('hidden'); }
   }
   if (user.isAdmin) { $('sanctuaryButton').classList.remove('hidden'); } else { $('sanctuaryButton').classList.add('hidden'); }
 }
@@ -140,7 +140,7 @@ async function doLogin() {
     var initial = await postJson(WORK_API, { action: 'getInitialData', args: [workToken] });
     if (initial.success && initial.data && initial.data.me) { isAdmin = !!initial.data.me.isAdmin; }
     var expenseOk = false;
-    if (EXPENSE_NAMES.indexOf(name) !== -1) {
+    if (EXPENSE_NAMES.indexOf(normalizeName(name)) !== -1) {
       try {
         var exp = await postJson(EXPENSE_API, { action: 'loginExpense', args: [name, pin] });
         if (exp.success && exp.data && exp.data.token) {
