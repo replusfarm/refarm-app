@@ -110,7 +110,7 @@ function showMenu(user) {
   if (EXPENSE_NAMES.indexOf(normalizeName(user.name)) !== -1 && user.expense) {
     $('expenseButton').classList.remove('hidden'); $('expenseError').classList.add('hidden');
   } else {
-    $('expenseButton').classList.add('hidden'); if (EXPENSE_NAMES.indexOf(normalizeName(user.name)) !== -1 && !user.expense) { $('expenseError').classList.remove('hidden'); } else { $('expenseError').classList.add('hidden'); }
+    $('expenseButton').classList.add('hidden'); if (EXPENSE_NAMES.indexOf(normalizeName(user.name)) !== -1 && !user.expense) { $('expenseError').textContent = '経費計算にログインできませんでした' + (user.expenseError ? '（' + user.expenseError + '）' : ''); $('expenseError').classList.remove('hidden'); } else { $('expenseError').classList.add('hidden'); }
   }
   if (user.isAdmin) { $('sanctuaryButton').classList.remove('hidden'); } else { $('sanctuaryButton').classList.add('hidden'); }
 }
@@ -139,7 +139,7 @@ async function doLogin() {
     var isAdmin = false;
     var initial = await postJson(WORK_API, { action: 'getInitialData', args: [workToken] });
     if (initial.success && initial.data && initial.data.me) { isAdmin = !!initial.data.me.isAdmin; }
-    var expenseOk = false;
+    var expenseOk = false; var expenseErrorMsg = '';
     if (EXPENSE_NAMES.indexOf(normalizeName(name)) !== -1) {
       try {
         var exp = await postJson(EXPENSE_API, { action: 'loginExpense', args: [name, pin] });
@@ -147,10 +147,10 @@ async function doLogin() {
           localStorage.setItem('expenseToken', exp.data.token);
           localStorage.setItem('expenseLoginName', exp.data.name || name);
           expenseOk = true;
-        }
-      } catch (e) {}
+        } else { expenseErrorMsg = exp.message || (exp.data && exp.data.message) || '不明なエラー'; }
+          } catch (e) { expenseErrorMsg = (e && e.message) || String(e); }
     }
-    var user = { name: name, isAdmin: isAdmin, expense: expenseOk };
+    var user = { name: name, isAdmin: isAdmin, expense: expenseOk, expenseError: expenseErrorMsg };
     localStorage.setItem('refarmPortalUser', JSON.stringify(user));
     $('loginPin').value = '';
     setMsg('');
